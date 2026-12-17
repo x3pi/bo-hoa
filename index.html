@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bó hoa nhỏ</title>
+<meta name="claude:search" content="Trang hiển thị một bó hoa kỹ thuật số dễ thương toàn màn hình kèm một lời nhắn. Lời nhắn được truyền qua tham số d trên đường dẫn dưới dạng base64. Bó hoa ngẫu nhiên theo lời nhắn, hoa có mặt cười, màu pastel, đung đưa nhẹ. Còn gọi là thiệp hoa ảo, digital bouquet card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Một cột toàn màn hình: bó hoa ở giữa, lời nhắn bên dưới. Không có điều khiển nào. */
+:root {
+  --ink: #5a3340;
+  --pink: #c93a64;
+  --font-display: "Baloo 2", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  min-height: 100dvh;
+  background: linear-gradient(180deg, #ffe0e8 0%, #fff0dc 100%) fixed;
+  color: var(--ink);
+  font-family: var(--font-body);
+  display: flex;
+  justify-content: center;
+}
+main {
+  width: 100%; max-width: 520px; min-height: 100dvh;
+  display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  padding: 16px 20px calc(24px + env(safe-area-inset-bottom));
+}
+svg.bouquet { display: block; width: auto; max-width: 100%; max-height: 62dvh; margin: 0 auto; overflow: visible; }
+.note { position: relative; background: #fffdf5; border: 2px dashed #f0c9a8; border-radius: 16px; padding: 18px 20px; transform: rotate(-1deg); box-shadow: 0 6px 0 #f9e3d3; }
+.note::before { content: ""; position: absolute; top: -11px; left: 50%; width: 76px; height: 20px; margin-left: -38px; background: #ffc9d6; opacity: .85; border-radius: 4px; transform: rotate(2deg); }
+.note p { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(20px, 5.4vw, 26px); line-height: 1.35; text-align: center; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
+.twinkle { position: fixed; width: 10px; height: 10px; border-radius: 50%; background: #fff; opacity: .8; animation: twinkle 3.2s ease-in-out infinite; }
+.twinkle.t2 { background: #ffb3c6; width: 14px; height: 14px; }
+@keyframes twinkle { 0%, 100% { transform: scale(.4); opacity: .3; } 50% { transform: scale(1); opacity: .95; } }
+.sway { transform-origin: 200px 372px; animation: sway 4.6s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes pop { from { transform: scale(0) rotate(-50deg); } to { transform: scale(1) rotate(0); } }
+.spark { animation: rise 1.4s ease-out both; }
+@keyframes rise { from { opacity: 1; transform: translate(0, 0) scale(.5); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3); } }
+.paper-fill { fill: var(--paper); stroke: var(--paperd); stroke-width: 2; stroke-linejoin: round; }
+.paper-fold { fill: var(--paperd); opacity: .55; }
+.rib { fill: var(--rib); stroke: var(--ribd); stroke-width: 1.5; stroke-linejoin: round; }
+.ribd { fill: var(--ribd); }
+/* link ngoài ngày mở: mờ bó hoa, chỉ hiện thông báo */
+body.locked svg.bouquet { filter: grayscale(.75) blur(1.5px); opacity: .5; pointer-events: none; }
+body.locked .note { pointer-events: none; }
+body.locked .note p { font-size: clamp(17px, 4.6vw, 21px); }
+/* chủ đề: hạt bay, bóng bay, đom đóm, chim */
+.petal.heart { width: 16px; height: 16px; border-radius: 0; clip-path: path("M8 15 C-3 7 0 -1 8 3 C16 -1 19 7 8 15Z"); }
+.petal.conf { width: 8px; height: 13px; border-radius: 2px; }
+.petal.snow { width: 8px; height: 8px; border-radius: 50%; }
+.petal.fly { width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 10px 4px rgba(255, 236, 120, .85); }
+.petal.drift { animation-name: drift; animation-direction: alternate; animation-timing-function: ease-in-out; }
+@keyframes drift { 0% { opacity: .15; transform: translate(0, 0); } 50% { opacity: 1; } 100% { opacity: .15; transform: translate(var(--sx), var(--fy)); } }
+.balloon { position: fixed; bottom: -90px; width: 34px; height: 42px; border-radius: 50% 50% 48% 48%; pointer-events: none; z-index: 1; animation: floatup linear infinite; }
+.balloon::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 44px; background: rgba(90, 51, 64, .4); }
+@keyframes floatup { 0% { transform: translate(0, 0); } 50% { transform: translate(24px, -60dvh); } 100% { transform: translate(-12px, -125dvh); } }
+body.th-dem .twinkle { background: #fff3a0; }
+body.th-dem .twinkle.t2 { background: #ffd27a; }
+.bird .wing { animation-name: flapb; animation-duration: .24s; transform-origin: 85% 100%; }
+@keyframes flapb { from { transform: rotate(14deg); } to { transform: rotate(-38deg); } }
+.glow { transform-box: fill-box; transform-origin: center; animation: glowp 1.6s ease-in-out infinite alternate; }
+@keyframes glowp { from { opacity: .15; transform: scale(.7); } to { opacity: .55; transform: scale(1.25); } }
+/* bướm, ong và nút âm thanh */
+#fx { pointer-events: none; }
+.bug { cursor: pointer; }
+.wing { transform-box: fill-box; transform-origin: 100% 50%; animation: flap .32s ease-in-out infinite alternate; }
+.bug.rest .wing { animation-duration: 1.3s; }
+.bee .wing { animation-duration: .07s; transform-origin: 50% 100%; }
+@keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(.22); } }
+.mute { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 10; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 2px solid #f0c9a8; background: rgba(255, 253, 245, .85); color: var(--ink); cursor: pointer; }
+.mute:active { transform: scale(.92); }
+.mute:focus-visible { outline: 3px solid #3b6fe0; outline-offset: 2px; }
+.mute svg { width: 24px; height: 24px; }
+/* tương tác */
+.flower { cursor: pointer; }
+.boing { transform-box: fill-box; transform-origin: center; }
+.boing.go { animation: boing .7s ease; }
+@keyframes boing { 0% { transform: scale(1); } 22% { transform: scale(1.35, .7); } 45% { transform: scale(.82, 1.25) rotate(-8deg); } 70% { transform: scale(1.1, .95) rotate(6deg); } 100% { transform: scale(1); } }
+.eye { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.bow { cursor: pointer; transform-box: fill-box; transform-origin: 50% 30%; }
+.bow.go { animation: jiggle .8s ease; }
+@keyframes jiggle { 0%, 100% { transform: rotate(0) scale(1); } 20% { transform: rotate(-12deg) scale(1.15); } 40% { transform: rotate(10deg) scale(1.1); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
+.note.go { animation: wiggle .7s ease; }
+@keyframes wiggle { 0%, 100% { transform: rotate(-1deg); } 20% { transform: rotate(3deg) scale(1.03); } 40% { transform: rotate(-4deg) scale(1.03); } 60% { transform: rotate(2deg); } 80% { transform: rotate(-2deg); } }
+.note { cursor: pointer; }
+svg.bouquet.hop { animation: hop .8s ease; transform-origin: 50% 90%; }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-16px) rotate(-2deg); } 60% { transform: translateY(0) rotate(2deg); } 80% { transform: translateY(-5px); } }
+.petal { position: fixed; z-index: 5; width: 14px; height: 18px; border-radius: 80% 0 80% 0; pointer-events: none; opacity: .9; animation: fall linear forwards; }
+@keyframes fall { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--sx), var(--fy)) rotate(var(--rot)); opacity: .2; } }
+.petal.amb { opacity: .7; animation-iteration-count: infinite; }
+@media (prefers-reduced-motion: reduce) { .sway, .twinkle, .pop, .spark, .eye, .boing.go, .bow.go, .note.go, svg.bouquet.hop, .petal, .wing, .glow, .balloon { animation: none; } .balloon { display: none; } .petal { display: none; } }
+</style>
+</head>
+<body>
+<span class="twinkle" style="left:8%;top:12%"></span>
+<span class="twinkle t2" style="left:88%;top:9%;animation-delay:-1s"></span>
+<span class="twinkle" style="left:92%;top:50%;animation-delay:-2s"></span>
+<span class="twinkle t2" style="left:6%;top:54%;animation-delay:-.6s"></span>
+<span class="twinkle" style="left:20%;top:88%;animation-delay:-1.8s"></span>
+<button class="mute" id="mute" type="button" aria-label="Tắt âm thanh" aria-pressed="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+    <g id="icOn"><path d="M16.5 9a4 4 0 010 6"/><path d="M19 6.5a8 8 0 010 11"/></g>
+    <g id="icOff" hidden><path d="M17 9l5 6"/><path d="M22 9l-5 6"/></g>
+  </svg>
+</button>
+<main>
+  <svg class="bouquet" id="bouquet" viewBox="0 0 400 490" role="img" aria-label="Một bó hoa">
+    <defs>
+      <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="4" cy="4" r="1.8" fill="#fff" opacity=".7"/>
+        <circle cx="12" cy="12" r="1.8" fill="#fff" opacity=".7"/>
+      </pattern>
+    </defs>
+    <ellipse cx="200" cy="474" rx="74" ry="8" fill="#5a3340" opacity=".12"/>
+    <g id="leaves"></g>
+    <g id="slots"></g>
+    <path class="paper-fill" d="M78 292 Q200 262 322 292 L248 462 Q200 476 152 462 Z"/>
+    <path d="M78 292 Q200 262 322 292 L248 462 Q200 476 152 462 Z" fill="url(#dots)"/>
+    <path class="paper-fold" d="M78 292 Q150 318 200 345 L152 462 Z"/>
+    <path class="paper-fold" d="M322 292 Q250 318 200 345 L248 462 Z"/>
+    <path class="rib" d="M112 372 Q200 392 288 372 L284 387 Q200 407 116 387 Z"/>
+    <g transform="translate(200 389)"><g class="bow" id="bow">
+      <path class="rib" d="M-4 4 L-26 46 L-9 38 L-2 54 L4 8Z"/>
+      <path class="rib" d="M4 4 L26 46 L9 38 L2 54 L-4 8Z"/>
+      <path class="rib" d="M0 0 C-35 -34 -62 -12 -42 9 C-29 22 -8 9 0 0Z"/>
+      <path class="rib" d="M0 0 C35 -34 62 -12 42 9 C29 22 8 9 0 0Z"/>
+      <circle class="rib ribd" cx="0" cy="2" r="8"/>
+    </g></g>
+    <g id="fx"></g>
+    <g id="bugs"></g>
+  </svg>
+  <div class="note" id="note"><p id="msg"></p></div><div id="amb" aria-hidden="true"></div>
+</main>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var $ = function (id) { return document.getElementById(id); };
+  var DEFAULT_MSG = "Một bó hoa nhỏ cho ngày hôm nay.";
+
+  /* ---- Hoa: vẽ quanh gốc (0,0), bán kính khoảng 34 ---- */
+  function face(s, c, b) {
+    c = c || "#5a3340"; b = b || "#ff7a9c";
+    var d = ' style="animation-delay:-' + (Math.random() * 5).toFixed(1) + 's"';
+    return '<g transform="scale(' + s + ')"><circle class="eye"' + d + ' cx="-8" cy="-1" r="2.6" fill="' + c + '"/><circle class="eye"' + d + ' cx="8" cy="-1" r="2.6" fill="' + c + '"/>' +
+      '<ellipse cx="-14" cy="5" rx="4.2" ry="2.6" fill="' + b + '" opacity=".6"/><ellipse cx="14" cy="5" rx="4.2" ry="2.6" fill="' + b + '" opacity=".6"/>' +
+      '<path d="M-4 3.5 Q0 8 4 3.5" fill="none" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/></g>';
+  }
+  function rose(c1, c2, c3) {
+    return function () {
+      var p = "";
+      for (var a = 0; a < 8; a++) p += '<circle cx="0" cy="-23" r="12" fill="' + c1 + '" transform="rotate(' + a * 45 + ')"/>';
+      return p + '<circle r="26" fill="' + c2 + '"/><circle r="17" fill="' + c3 + '"/><ellipse cx="-12" cy="-15" rx="6" ry="3" fill="#fff" opacity=".4" transform="rotate(-35 -12 -15)"/>' + face(1);
+    };
+  }
+  function daisy() {
+    var p = "";
+    for (var a = 0; a < 12; a++) p += '<ellipse cx="0" cy="-23" rx="8" ry="14" fill="#fff" stroke="#ffd0dc" stroke-width="1.5" transform="rotate(' + a * 30 + ')"/>';
+    return p + '<circle r="15" fill="#ffd75e"/>' + face(.8);
+  }
+  function sunflower() {
+    var p = "";
+    for (var a = 0; a < 16; a++) p += '<ellipse cx="0" cy="-26" rx="6.5" ry="13" fill="' + (a % 2 ? "#ffb300" : "#ffc928") + '" transform="rotate(' + a * 22.5 + ')"/>';
+    return p + '<circle r="18" fill="#8b5a3c"/><circle r="18" fill="none" stroke="#6e4329" stroke-width="2" stroke-dasharray="2 4"/>' + face(.85, "#fff3e0", "#ff9ab0");
+  }
+  function tulip(c1, c2) {
+    return function () {
+      return '<path d="M-24 -6 Q-28 -36 -9 -44 Q-4 -22 -2 8 Q-20 10 -24 -6Z" fill="' + c2 + '"/><path d="M24 -6 Q28 -36 9 -44 Q4 -22 2 8 Q20 10 24 -6Z" fill="' + c2 + '"/>' +
+        '<path d="M-21 -8 Q-23 -34 0 -41 Q23 -34 21 -8 Q19 15 0 19 Q-19 15 -21 -8Z" fill="' + c1 + '"/><ellipse cx="-11" cy="-20" rx="4" ry="9" fill="#fff" opacity=".35"/>' +
+        '<g transform="translate(0 -4)">' + face(.9) + "</g>";
+    };
+  }
+  function cherryF(c1, c2, c3) {
+    return function () {
+      var p = "";
+      for (var a = 0; a < 5; a++) p += '<path d="M0 0 C-15 -11 -17 -31 -8 -36 L0 -29 L8 -36 C17 -31 15 -11 0 0Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="1.5" stroke-linejoin="round" transform="rotate(' + a * 72 + ') scale(1.2)"/>';
+      return p + '<circle r="9" fill="' + c3 + '"/>' + face(.75);
+    };
+  }
+  function hydrangea() {
+    var cols = ["#9ec5ff", "#b7a8ff", "#c9d8ff"], p = "", i, ang, x, y;
+    for (i = 0; i < 6; i++) { ang = i * 60 + 30; x = Math.cos(ang * Math.PI / 180) * 28; y = Math.sin(ang * Math.PI / 180) * 28; p += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="9" fill="' + cols[i % 3] + '"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.6" fill="#fff" opacity=".8"/>'; }
+    for (i = 0; i < 6; i++) { ang = i * 60; x = Math.cos(ang * Math.PI / 180) * 16; y = Math.sin(ang * Math.PI / 180) * 16; p += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="11" fill="' + cols[(i + 1) % 3] + '"/>'; }
+    return p + '<circle r="13" fill="#a9c8ff"/>' + face(.9);
+  }
+  var FLOWERS = [
+    rose("#ffb3c8", "#ff8fb0", "#ff7099"), rose("#ff8095", "#f0506e", "#d93658"),
+    daisy, sunflower, tulip("#ffb36b", "#ff9a45"), cherryF("#ffc2d4", "#ff9cb8", "#ffd9e4"), hydrangea,
+    cherryF("#ffe680", "#f2b705", "#fff3c4")
+  ];
+  var PAPERS = [["#ffd6e0", "#f2a9bf"], ["#fff3e0", "#e8cfae"], ["#cdeede", "#97d1b5"], ["#e0d4fb", "#b9a4ec"], ["#ecd0a8", "#c9a374"]];
+  var RIBBONS = [["#f0506e", "#c93a58"], ["#6aa8ff", "#4a86dd"], ["#ffc94d", "#e0a520"], ["#ffffff", "#d9c8cf"], ["#a98bff", "#8466e0"]];
+  /* Vị trí đầu hoa [x, y, tỉ lệ], lấp đầy từ giữa ra ngoài */
+  var SLOTS = [[200,165,1.15],[128,200,1.05],[272,200,1.05],[200,245,1],[80,255,.95],[320,255,.95],[150,118,.95],[250,118,.95],[140,250,.9],[260,250,.9],[200,88,.85],[55,200,.8],[345,200,.8]];
+
+  function el(name, attrs) { var n = document.createElementNS(NS, name); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
+
+  /* ---- Đọc lời nhắn: tham số d (base64), dự phòng #hash ----
+     Lời nhắn được trộn với khóa là ngày mở (YYYYMMDD). Mở sai ngày thì giải ra sai. Khóa 00000000 = ngày nào cũng mở được. */
+  function b64bin(code) {
+    try {
+      var b = code.replace(/ /g, "+").replace(/-1/g, "+").replace(/-2/g, "/").replace(/=+$/, "");
+      while (b.length % 4) b += "=";
+      return atob(b);
+    } catch (e) { return null; }
+  }
+  function ks(key, i) { return (key.charCodeAt(i % key.length) * 31 + i * 7) & 255; }
+  function unscramble(bin, key) {
+    var o = "", i;
+    for (i = 0; i < bin.length; i++) o += String.fromCharCode(bin.charCodeAt(i) ^ ks(key, i));
+    try { var t = decodeURIComponent(escape(o)); return t.indexOf("OK~") === 0 ? t.slice(3) : null; } catch (e) { return null; }
+  }
+  function todayKey() { var n = new Date(); return "" + n.getFullYear() + ("0" + (n.getMonth() + 1)).slice(-2) + ("0" + n.getDate()).slice(-2); }
+  function readMessage() {
+    var q = /[?&]d=([^&#]*)/.exec(location.search || ""), code = "", bin, t = null;
+    try { code = q ? decodeURIComponent(q[1]) : (location.hash || "").replace(/^#/, ""); } catch (e) {}
+    if (!code) return { text: DEFAULT_MSG, seed: DEFAULT_MSG, ok: true, theme: "", creature: "" };
+    bin = b64bin(code);
+    if (bin) t = unscramble(bin, todayKey()) || unscramble(bin, "00000000");
+    /* tùy chọn tùy ý ở đầu nội dung: "#chủ-đề,sinh-vật#" */
+    var hd = t && /^#([a-z]*),([a-z]*)#/.exec(t), theme = "", creature = "";
+    if (hd) { theme = hd[1]; creature = hd[2]; t = t.slice(hd[0].length); }
+    return { text: t ? t.trim().slice(0, 240) : "", seed: code, ok: !!(t && t.trim()), theme: theme, creature: creature };
+  }
+
+  /* bó hoa ngẫu nhiên nhưng cố định theo lời nhắn: cùng link, cùng bó */
+  function rng(str) {
+    var h = 1779033703 ^ str.length, i;
+    for (i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    var a = (h ^= h >>> 16) >>> 0;
+    return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+
+  var msg = readMessage(), rand = rng(msg.seed);
+  var locked = !msg.ok;
+  if (locked) {
+    document.body.classList.add("locked");
+    $("msg").textContent = "Bó hoa này không mở được vào hôm nay. Hãy hỏi người gửi xem nó mở vào ngày nào nhé.";
+  } else $("msg").textContent = msg.text;
+  /* chủ đề: nền, hạt bay, hoa và màu hay dùng, sinh vật mặc định */
+  var THEMES = {
+    "": { bg: ["#ffe0e8", "#fff0dc"], colors: ["#ffb3c8", "#ff8fb0", "#fff", "#ffd75e", "#ffc2d4", "#c9d8ff"], shape: "", pool: [0, 1, 2, 3, 4, 5, 6] },
+    sn: { bg: ["#ffe6a8", "#ffd0e4"], colors: ["#ff6f91", "#ffc75f", "#4dd0e1", "#a78bfa", "#7be495"], shape: "conf", balloons: 5, pool: [3, 2, 4, 0, 6, 1] },
+    tim: { bg: ["#ffc2d2", "#ffe6ec"], colors: ["#ff4d79", "#ff8fb0", "#ffb3c8", "#e63966"], shape: "heart", up: 1, pool: [0, 1, 1, 0, 5, 4], pp: [0, 1], rp: [0, 3] },
+    tet: { bg: ["#ffcdb8", "#ffeaa8"], colors: ["#ffdd57", "#ffc300", "#ff8fb0", "#ffb3c8", "#ff5252"], shape: "", pool: [7, 5, 7, 5, 1], pp: [1, 0], rp: [0, 2] },
+    dem: { bg: ["#1d2350", "#4a3a7a"], colors: ["#fff3a0", "#ffe066", "#fff"], shape: "fly", drift: 1, amb: 14, cr: "domdom", pp: [3, 1], rp: [2, 4] },
+    tuyet: { bg: ["#cfe8ff", "#f3f9ff"], colors: ["#fff", "#e8f4ff", "#ffffff"], shape: "snow", amb: 26, cr: "chim", pool: [2, 1, 5, 6, 0], pp: [2, 3], rp: [3, 0] }
+  };
+  var TH = THEMES[msg.theme] || THEMES[""], CR = msg.creature || TH.cr || "mix";
+  var POOL = TH.pool || THEMES[""].pool, PP = TH.pp || [0, 1, 2, 3, 4], RP = TH.rp || [0, 1, 2, 3, 4];
+  document.body.style.background = "linear-gradient(180deg, " + TH.bg[0] + " 0%, " + TH.bg[1] + " 100%) fixed";
+  if (msg.theme && THEMES[msg.theme]) document.body.classList.add("th-" + msg.theme);
+  var paper = PAPERS[PP[Math.floor(rand() * PP.length)]], rib = RIBBONS[RP[Math.floor(rand() * RP.length)]];
+  var st = $("bouquet").style;
+  st.setProperty("--paper", paper[0]); st.setProperty("--paperd", paper[1]); st.setProperty("--rib", rib[0]); st.setProperty("--ribd", rib[1]);
+
+  /* lá nền */
+  var leaves = $("leaves");
+  [-62, -40, -20, 0, 20, 40, 62].forEach(function (a, i) {
+    var len = 175 - Math.abs(a) * .6;
+    leaves.appendChild(el("path", { d: "M0 0 Q15 " + (-len / 2) + " 0 " + (-len) + " Q-15 " + (-len / 2) + " 0 0Z", fill: i % 2 ? "#7ccf84" : "#5fbf70", transform: "translate(200 372) rotate(" + a + ")" }));
+  });
+
+  /* hoa: xếp theo y để hoa phía sau nằm dưới */
+  var count = 9 + Math.floor(rand() * 5), types = [], i;
+  for (i = 0; i < SLOTS.length; i++) types.push(i < count ? POOL[Math.floor(rand() * POOL.length)] : null);
+  var slotsG = $("slots"), fx = $("fx"), placed = [];
+  SLOTS.map(function (s, k) { return k; }).sort(function (a, b) { return SLOTS[a][1] - SLOTS[b][1]; }).forEach(function (k) {
+    if (types[k] == null) return;
+    var s = SLOTS[k], x = s[0], y = s[1], g = el("g", { "class": "flower", "data-k": k });
+    g.innerHTML = '<g class="sway" style="animation-delay:' + (-k * .7).toFixed(1) + 's"><path d="M200 372 Q' + (200 + (x - 200) * .25) + " " + ((372 + y) / 2 + 12) + " " + x + " " + (y + 16) + '" stroke="#5fb46a" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+      '<g transform="translate(' + x + " " + y + ") rotate(" + ((x - 200) / 12).toFixed(1) + ") scale(" + s[2] + ')"><g class="pop" style="animation-delay:' + (k * .09).toFixed(2) + 's"><g class="boing">' + FLOWERS[types[k]]() + "</g></g></g></g>";
+    slotsG.appendChild(g);
+    placed.push({ k: k, x: x, y: y, s: s[2] });
+    burst(x, y, 3, k * .09 + .3, 40); /* tim bay lên khi hoa nở */
+  });
+
+  /* tim và sao bay ra từ một điểm trong bó hoa */
+  function burst(x, y, n, delay, dist) {
+    for (var j = 0; j < n; j++) {
+      var a = (j / n) * Math.PI * 2 + Math.random(), h = el("g", { transform: "translate(" + x + " " + y + ")" });
+      var p = el("path", { d: j % 3 === 2 ? "M0 -5 L1.6 -1.6 L5 0 L1.6 1.6 L0 5 L-1.6 1.6 L-5 0 L-1.6 -1.6Z" : "M0 3 C-6 -2 -4 -7 0 -4 C4 -7 6 -2 0 3Z", fill: ["#ff7a9c", "#ffd75e", "#ffb3c8"][j % 3], "class": "spark" });
+      p.style.animationDelay = (delay || 0).toFixed(2) + "s";
+      p.style.setProperty("--dx", (Math.cos(a) * dist).toFixed(0) + "px"); p.style.setProperty("--dy", (Math.sin(a) * dist - 18).toFixed(0) + "px");
+      h.appendChild(p); fx.appendChild(h);
+      (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 2200); })(h);
+    }
+  }
+  function replay(node, cls) { node.classList.remove(cls); void node.getBoundingClientRect(); node.classList.add(cls); }
+
+  /* cánh hoa rơi từ một điểm trên màn hình */
+  var PETAL_COLORS = TH.colors, SHAPE = TH.shape ? " " + TH.shape : "";
+  function petals(x, y, n) {
+    for (var j = 0; j < n; j++) {
+      var p = document.createElement("span"); p.className = "petal" + SHAPE;
+      p.style.left = (x + (Math.random() - .5) * 60) + "px"; p.style.top = (y + (Math.random() - .5) * 30) + "px";
+      p.style.background = PETAL_COLORS[j % PETAL_COLORS.length];
+      p.style.setProperty("--sx", ((Math.random() - .5) * 140).toFixed(0) + "px");
+      p.style.setProperty("--fy", Math.min(window.innerHeight - y + 40, 420) + "px");
+      p.style.setProperty("--rot", (Math.random() * 540 - 270).toFixed(0) + "deg");
+      p.style.animationDuration = (1.6 + Math.random() * 1.4).toFixed(1) + "s";
+      document.body.appendChild(p);
+      (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 3400); })(p);
+    }
+  }
+  /* hạt bay lững lờ liên tục, tùy chủ đề */
+  (function () {
+    var host = $("amb"), n = TH.amb || 8, i, ap, r;
+    for (i = 0; i < n; i++) {
+      ap = document.createElement("span"); ap.className = "petal amb" + SHAPE + (TH.drift ? " drift" : "");
+      ap.style.left = (Math.random() * 100) + "%";
+      ap.style.background = PETAL_COLORS[i % PETAL_COLORS.length];
+      r = (Math.random() - .5);
+      if (TH.drift) { ap.style.top = (8 + Math.random() * 84) + "%"; ap.style.setProperty("--sx", (r * 90).toFixed(0) + "px"); ap.style.setProperty("--fy", ((Math.random() - .5) * 90).toFixed(0) + "px"); }
+      else if (TH.up) { ap.style.top = "105dvh"; ap.style.setProperty("--sx", (r * 120).toFixed(0) + "px"); ap.style.setProperty("--fy", "-120dvh"); }
+      else { ap.style.top = "-30px"; ap.style.setProperty("--sx", (r * 120).toFixed(0) + "px"); ap.style.setProperty("--fy", "110dvh"); }
+      ap.style.setProperty("--rot", (Math.random() * 720).toFixed(0) + "deg");
+      ap.style.animationDuration = (TH.drift ? 3 + Math.random() * 4 : 9 + Math.random() * 7).toFixed(1) + "s"; ap.style.animationDelay = "-" + (Math.random() * 12).toFixed(1) + "s";
+      host.appendChild(ap);
+    }
+    for (i = 0; i < (TH.balloons || 0); i++) {
+      ap = document.createElement("span"); ap.className = "balloon";
+      ap.style.left = (6 + i * 19 + Math.random() * 8) + "%"; ap.style.background = PETAL_COLORS[i % PETAL_COLORS.length];
+      ap.style.animationDuration = (11 + Math.random() * 6).toFixed(1) + "s"; ap.style.animationDelay = "-" + (Math.random() * 12).toFixed(1) + "s";
+      host.appendChild(ap);
+    }
+  })();
+
+  /* ---- Âm thanh (Web Audio, chỉ phát sau khi người xem chạm) ---- */
+  var actx = null, muted = false;
+  try { muted = localStorage.getItem("bohoa-mute") === "1"; } catch (e) {}
+  var SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
+  function ac() {
+    if (!actx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { actx = new C(); } catch (e) { return null; } }
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function tone(freq, t0, dur, type, vol) {
+    var c = muted ? null : ac(); if (!c) return;
+    var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + (t0 || 0);
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .16, t + .012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .05);
+  }
+  function chime(f, vol) { tone(f, 0, 1, "sine", vol || .18); tone(f * 2.01, 0, .5, "triangle", .05); }
+  var sfx = {
+    flower: function (k) { chime(SCALE[k % SCALE.length]); },
+    bow: function () { [0, 1, 2, 4].forEach(function (n, i) { tone(SCALE[n] * 1.5, i * .07, .5, "triangle", .1); }); },
+    note: function () { tone(659.25, 0, .6, "sine", .12); tone(987.77, .12, .8, "sine", .1); },
+    pop: function () { tone(440, 0, .12, "sine", .1); tone(660, .04, .14, "sine", .06); },
+    bug: function () { tone(1568, 0, .25, "sine", .1); tone(2093, .08, .3, "sine", .07); },
+    fanfare: function () { [0, 2, 3, 5, 6].forEach(function (n, i) { tone(SCALE[n], i * .09, .9, "sine", .13); }); }
+  };
+  function paintMute() {
+    $("mute").setAttribute("aria-pressed", String(muted)); $("mute").setAttribute("aria-label", muted ? "Bật âm thanh" : "Tắt âm thanh");
+    $("icOn").hidden = muted; $("icOff").hidden = !muted;
+  }
+  paintMute();
+
+  /* ---- Bướm và ong: bay lượn, đậu lên hoa ---- */
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function butterfly(c1, c2) {
+    var w = '<path d="M0 -1 C-4 -17 -23 -19 -23 -7 C-23 0 -9 2 0 -1Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="1"/><path d="M0 1 C-3 10 -15 15 -14 7 C-13 3 -6 2 0 1Z" fill="' + c2 + '"/><circle cx="-14" cy="-8" r="2.4" fill="#fff" opacity=".8"/>';
+    return '<g class="wing-l"><g class="wing">' + w + '</g></g><g transform="scale(-1 1)"><g class="wing">' + w + '</g></g>' +
+      '<ellipse rx="1.7" ry="6.5" cy="1" fill="#5a3340"/><path d="M-.5 -5 Q-3 -11 -5 -11 M.5 -5 Q3 -11 5 -11" stroke="#5a3340" stroke-width="1" fill="none" stroke-linecap="round"/>';
+  }
+  function bee() {
+    return '<g class="wing" style="transform-origin:50% 100%"><ellipse cx="-1" cy="-6" rx="3.6" ry="5.4" fill="#fff" opacity=".8" stroke="#c9d8ff" stroke-width=".8"/></g>' +
+      '<ellipse rx="8" ry="5.6" fill="#ffd75e" stroke="#5a3340" stroke-width="1"/><path d="M-3 -5 L-3 5 M2 -5.3 L2 5.3" stroke="#5a3340" stroke-width="2.2"/>' +
+      '<circle cx="8" cy="-.5" r="3.4" fill="#5a3340"/><circle cx="9" cy="-1.4" r=".8" fill="#fff"/><path d="M-8 0 L-11 0" stroke="#5a3340" stroke-width="1.6" stroke-linecap="round"/>';
+  }
+  function bird(c1, c2) {
+    return '<g class="wing"><path d="M-1 -2 Q-8 -15 -15 -10 Q-9 -4 -1 0Z" fill="' + c2 + '"/></g><path d="M-9 1 L-16 5 L-16 -2Z" fill="' + c2 + '"/><ellipse rx="9" ry="7" fill="' + c1 + '"/>' +
+      '<circle cx="8" cy="-4" r="5" fill="' + c1 + '"/><path d="M12 -4.5 L17 -2.5 L12 -.8Z" fill="#ff9a45"/><circle cx="9.6" cy="-5" r="1.2" fill="#5a3340"/><ellipse cx="6" cy="-1.5" rx="2" ry="1.2" fill="#ff7a9c" opacity=".6"/>';
+  }
+  function firefly() { return '<circle r="12" fill="#fff3a0" class="glow"/><circle r="3.2" fill="#fff8c4"/>'; }
+  var CREATURES = {
+    mix: [["b", "#ff9ec1", "#ff6fa0"], ["b", "#8fc2ff", "#5b95e8"], ["bee"]],
+    buom: [["b", "#ff9ec1", "#ff6fa0"], ["b", "#8fc2ff", "#5b95e8"], ["b", "#ffd27a", "#ffa94d"]],
+    ong: [["bee"], ["bee"], ["bee"]],
+    chim: [["bird", "#8fc2ff", "#5b95e8"], ["bird", "#ffd27a", "#ffa94d"]],
+    domdom: [["fly"], ["fly"], ["fly"], ["fly"], ["fly"], ["fly"], ["fly"]],
+    khong: []
+  };
+  var bugsG = $("bugs"), bugs = [];
+  (CREATURES[CR] || CREATURES.mix).forEach(function (d, i) {
+    var kind = d[0], isBee = kind === "bee", flip = isBee || kind === "bird", g = el("g", { "class": "bug" + (isBee ? " bee" : "") + (kind === "bird" ? " bird" : "") });
+    var inner = el("g", {}); inner.innerHTML = isBee ? bee() : kind === "bird" ? bird(d[1], d[2]) : kind === "fly" ? firefly() : butterfly(d[1], d[2]);
+    g.appendChild(inner);
+    g.appendChild(el("circle", { r: 22, fill: "transparent" }));
+    bugsG.appendChild(g);
+    bugs.push({ el: g, inner: inner, bee: isBee, flip: flip, kind: kind, x: 40 + Math.random() * 320, y: 60 + Math.random() * 260, vx: 0, vy: 0, tx: 0, ty: 0, mode: "fly", t: 0, land: null, on: null, ph: Math.random() * 6, speed: isBee ? 105 : kind === "bird" ? 90 : kind === "fly" ? 30 + Math.random() * 20 : 55 + Math.random() * 25, face: 1 });
+  });
+  function perchPoint(p) { return [p.x, p.y - 30 * p.s]; }
+  function freeFlowers() { return placed.filter(function (p) { return !bugs.some(function (b) { return b.on === p.k || b.land === p.k; }); }); }
+  function sendTo(b, p) {
+    var pt = perchPoint(p);
+    b.mode = "fly"; b.el.classList.remove("rest"); b.on = null; b.land = p.k; b.tx = pt[0]; b.ty = pt[1];
+  }
+  function wander(b) {
+    var free = freeFlowers();
+    if (free.length && Math.random() < .4) { sendTo(b, free[Math.floor(Math.random() * free.length)]); return; }
+    b.land = null; b.tx = 30 + Math.random() * 340; b.ty = 50 + Math.random() * 320;
+  }
+  function flowerEl(k) { return slotsG.querySelector('.flower[data-k="' + k + '"] .boing'); }
+  function drawBug(b) {
+    var tilt = (b.flip || b.kind === "fly") ? 0 : Math.max(-18, Math.min(18, b.vx * .15));
+    b.el.setAttribute("transform", "translate(" + b.x.toFixed(1) + " " + b.y.toFixed(1) + ") rotate(" + tilt.toFixed(1) + ")");
+    if (b.flip) { var f = b.vx < -2 ? -1 : (b.vx > 2 ? 1 : b.face); if (f !== b.face) { b.face = f; b.inner.setAttribute("transform", "scale(" + f + " 1)"); } }
+  }
+  var last = 0;
+  function tick(ts) {
+    var dt = Math.min((ts - last) / 1000 || .016, .05); last = ts;
+    bugs.forEach(function (b) {
+      if (b.mode === "perch") {
+        b.t -= dt;
+        if (b.t <= 0) { b.el.classList.remove("rest"); b.mode = "fly"; b.on = null; wander(b); }
+      } else {
+        var dx = b.tx - b.x, dy = b.ty - b.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 5) {
+          if (b.land != null) {
+            b.mode = "perch"; b.on = b.land; b.land = null; b.t = 2.5 + Math.random() * 3; b.vx = 0; b.vy = 0; b.el.classList.add("rest");
+            var fe = flowerEl(b.on); if (fe) replay(fe, "go");
+            var pp = placed.filter(function (p) { return p.k === b.on; })[0]; if (pp) burst(pp.x, pp.y, 3, 0, 36);
+          } else wander(b);
+        } else {
+          var k = Math.min(1, dt * 3);
+          b.vx += (dx / d * b.speed - b.vx) * k; b.vy += (dy / d * b.speed - b.vy) * k;
+          b.ph += dt * (b.bee ? 14 : 6);
+          b.x += b.vx * dt; b.y += b.vy * dt + Math.sin(b.ph) * (b.bee ? 30 : 22) * dt;
+        }
+      }
+      drawBug(b);
+    });
+    requestAnimationFrame(tick);
+  }
+  if (placed.length && !locked) {
+    if (reduce) {
+      bugs.forEach(function (b, i) { var p = placed[(i * 4) % placed.length], pt = perchPoint(p); b.x = pt[0]; b.y = pt[1]; b.el.classList.add("rest"); drawBug(b); });
+    } else {
+      bugs.forEach(function (b) { wander(b); drawBug(b); });
+      requestAnimationFrame(tick);
+    }
+  } else bugs.forEach(function (b) { b.el.style.display = "none"; });
+
+  /* ---- Chạm vào đâu cũng có phản hồi ---- */
+  var taps = 0;
+  $("mute").addEventListener("click", function () {
+    muted = !muted; try { localStorage.setItem("bohoa-mute", muted ? "1" : "0"); } catch (e) {}
+    paintMute(); if (!muted) sfx.pop();
+  });
+  document.addEventListener("click", function (e) {
+    var t = e.target, near = function (sel) { return t.closest && t.closest(sel); };
+    if (near("#mute") || locked) return;
+    var f = near(".flower"), bugEl = near(".bug"), bow = near("#bow"), note = near("#note");
+    taps++;
+    if (bugEl) {
+      var b = bugs.filter(function (x) { return x.el === bugEl; })[0], free = freeFlowers();
+      sfx.bug(); burst(b.x, b.y, 6, 0, 34);
+      if (free.length) sendTo(b, free[Math.floor(Math.random() * free.length)]); else { b.mode = "fly"; b.on = null; b.el.classList.remove("rest"); wander(b); }
+    } else if (f) {
+      var k = +f.getAttribute("data-k"), p = placed.filter(function (q) { return q.k === k; })[0];
+      replay(f.querySelector(".boing"), "go"); burst(p.x, p.y, 8, 0, 56); sfx.flower(k);
+      var cand = bugs.filter(function (x) { return x.on !== k && x.land !== k; });
+      if (cand.length) sendTo(cand[Math.floor(Math.random() * cand.length)], p);
+    } else if (bow) {
+      replay($("bow"), "go"); burst(200, 380, 10, 0, 60); petals(e.clientX, e.clientY, 6); sfx.bow();
+    } else if (note) {
+      replay($("note"), "go"); petals(e.clientX, e.clientY, 10); sfx.note();
+    } else {
+      petals(e.clientX, e.clientY, 8); sfx.pop();
+    }
+    if (taps % 7 === 0) { replay($("bouquet"), "hop"); petals(window.innerWidth / 2, 40, 18); setTimeout(sfx.fanfare, 120); }
+  });
+  $("bouquet").setAttribute("aria-label", "Bó hoa có " + count + " bông");
+})();
+</script>
+</body>
+</html>
